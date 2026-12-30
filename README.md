@@ -31,14 +31,19 @@ Ao mudar qualquer arquivo, aumente a versão de `CACHE` em `sw.js`. É isso que 
 
 ## Progresso
 
-Fica no `localStorage` de cada aparelho, na chave `lb27-lidos`: uma lista com os dias lidos, em que `0` é 1º de janeiro. Nada é enviado a nenhum servidor. Para levar a outro aparelho, a tela **Sobre** gera um código que se cola no outro.
+Fica no `localStorage` de cada aparelho, em duas chaves:
+
+- `lb27-lidos`: lista dos dias completos, em que `0` é 1º de janeiro.
+- `lb27-parciais`: dias pela metade, com as posições dos capítulos já lidos. `{"0":[0,2]}` é o 1º e o 3º capítulo de 1º de janeiro.
+
+Nada é enviado a nenhum servidor. Para levar a outro aparelho, a tela **Sobre** gera um código que se cola no outro.
 
 Não mude a ordem nem a quantidade de dias em `plano.json` depois de publicado, porque o progresso salvo aponta para essas posições.
 
 ## Créditos
 
 - **Plano:** a divisão das leituras é do *Plano de Leitura Bíblica 2027*, do Instituto Bíblico ALIANÇA.
-- **Texto bíblico:** não está neste repositório. Os botões de capítulo abrem a Almeida Revista e Atualizada em <https://www.bibliaonline.com.br/>.
+- **Texto bíblico:** não está neste repositório. Os links "Ler online" abrem a Almeida Revista e Atualizada em <https://www.bibliaonline.com.br/>.
 - **Fontes:** Figtree e Literata, sob a SIL Open Font License.
 
 Projeto pessoal, gratuito e não oficial. Se você é titular de algum direito e quer corrigir um crédito ou pedir a retirada de um conteúdo, [abra uma issue](https://github.com/caiocesarbrito/leitura-biblica-2027/issues).

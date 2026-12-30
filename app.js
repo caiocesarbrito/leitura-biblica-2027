@@ -38,7 +38,8 @@ function gravar(chave, valor) {
 const dias = [];   // { mes, dia, ref, data, capitulos: [{ livro, capitulo }] }
 const livros = []; // { nome, total, primeiroDia }
 let totalCapitulos = 0;
-let lidos = new Set(); // índices de `dias`; 0 é 1º de janeiro
+let lidos = new Set(); // dias completos, como índices de `dias`; 0 é 1º de janeiro
+let parciais = {};     // dias pela metade: { índice do dia: [posições dos capítulos lidos] }
 let hoje = 0;          // negativo antes de 2027, 365 ou mais depois
 let aberto = 0;        // dia mostrado no alto da tela
 let linhas = [];
@@ -93,6 +94,26 @@ function carregarProgresso() {
   const salvos = ler('lidos', []);
   const validos = Array.isArray(salvos) ? salvos.filter((i) => Number.isInteger(i) && i >= 0 && i < dias.length) : [];
   lidos = new Set(validos);
+
+  parciais = {};
+  for (const [i, posicoes] of Object.entries(ler('parciais', {}))) {
+    if (dias[i] && !lidos.has(Number(i)) && Array.isArray(posicoes)) definirCapitulos(Number(i), posicoes);
+  }
+}
+
+// Posições dos capítulos já lidos em um dia
+function capitulosLidosNoDia(i) {
+  if (lidos.has(i)) return dias[i].capitulos.map((_, posicao) => posicao);
+  return parciais[i] || [];
+}
+
+// Guarda os capítulos lidos de um dia; com todos marcados, o dia fica completo
+function definirCapitulos(i, posicoes) {
+  const validas = dias[i].capitulos.map((_, posicao) => posicao).filter((posicao) => posicoes.includes(posicao));
+  lidos.delete(i);
+  delete parciais[i];
+  if (validas.length === dias[i].capitulos.length) lidos.add(i);
+  else if (validas.length) parciais[i] = validas;
 }
 
 /* ---------- montagem da página ---------- */
@@ -140,21 +161,31 @@ function mostrarDia() {
 
   $('prev').disabled = aberto === 0;
   $('next').disabled = aberto === dias.length - 1;
-  $('ref').textContent = dia.ref;
+
+  // um livro por linha, sem quebrar o intervalo de capítulos no meio
+  const trechos = dia.ref.replaceAll('–', '\u2060–\u2060').split('; ');
+  $('ref').innerHTML = trechos.map((trecho) => `<span>${trecho}</span>`).join(' ');
+  $('ref').classList.toggle('varios', trechos.length > 1);
 
   if ($('chs').dataset.dia !== String(aberto)) {
     $('chs').dataset.dia = aberto;
-    const umLivroSo = dia.capitulos.every((c) => c.livro === dia.capitulos[0].livro);
-    $('chs').innerHTML = dia.capitulos.map(({ livro, capitulo }) => {
+    $('chs').innerHTML = dia.capitulos.map(({ livro, capitulo }, posicao) => {
+      const nome = `${livros[livro].nome} ${capitulo}`;
       const endereco = `https://www.bibliaonline.com.br/ara/${encodeURIComponent(SIGLAS[livro])}/${capitulo}`;
-      const nome = umLivroSo ? 'cap.' : livros[livro].nome;
-      return `<a target="_blank" rel="noopener" href="${endereco}">Ler ${nome} ${capitulo}</a>`;
+      return `<li>
+        <button class="cap" role="checkbox" aria-checked="false" data-posicao="${posicao}"><b>✓</b><span>${nome}</span></button>
+        <a target="_blank" rel="noopener" href="${endereco}" aria-label="Ler ${nome} online">Ler online</a>
+      </li>`;
     }).join('');
   }
+  const capitulosLidos = capitulosLidosNoDia(aberto);
+  document.querySelectorAll('.cap').forEach((botao, posicao) => {
+    botao.setAttribute('aria-checked', capitulosLidos.includes(posicao));
+  });
 
   $('mark').disabled = false;
   $('mark').classList.toggle('on', lido);
-  $('mark').textContent = lido ? '✓ Lida (toque para desmarcar)' : 'Marcar como lida';
+  $('mark').textContent = lido ? '✓ Dia lido (toque para desmarcar)' : 'Marcar o dia como lido';
 
   const atrasadas = naoLidosAntesDe(hoje).length;
   $('late').hidden = atrasadas === 0;
@@ -168,12 +199,13 @@ function mostrarProgresso() {
 
   dias.forEach((dia, i) => {
     const lido = lidos.has(i);
-    linhas[i].setAttribute('aria-checked', lido);
+    const posicoes = capitulosLidosNoDia(i);
+    const pelaMetade = !lido && posicoes.length > 0;
+    linhas[i].setAttribute('aria-checked', pelaMetade ? 'mixed' : lido);
     linhas[i].classList.toggle('now', i === hoje);
-    if (!lido) return;
-    lidosPorMes[dia.mes]++;
-    capitulosLidos += dia.capitulos.length;
-    for (const { livro } of dia.capitulos) lidosPorLivro[livro]++;
+    if (lido) lidosPorMes[dia.mes]++;
+    capitulosLidos += posicoes.length;
+    for (const posicao of posicoes) lidosPorLivro[dia.capitulos[posicao].livro]++;
   });
 
   livros.forEach((livro, i) => {
@@ -198,15 +230,41 @@ function mostrarTudo() {
 }
 
 /* ---------- marcar e desmarcar ---------- */
-function mudar(indices, marcar) {
-  for (const i of indices) {
-    if (marcar) lidos.add(i);
-    else lidos.delete(i);
-  }
-  const salvou = gravar('lidos', [...lidos].sort((a, b) => a - b));
+function salvarEMostrar() {
+  const salvouDias = gravar('lidos', [...lidos].sort((a, b) => a - b));
+  const salvouParciais = gravar('parciais', parciais);
+  const salvou = salvouDias && salvouParciais;
   $('note').hidden = salvou;
   if (!salvou) $('note').textContent = 'Este navegador não deixou salvar seu progresso. Saia da navegação privada ou libere espaço.';
   mostrarTudo();
+}
+
+function mudarDias(indices, marcar) {
+  for (const i of indices) {
+    delete parciais[i];
+    if (marcar) lidos.add(i);
+    else lidos.delete(i);
+  }
+  salvarEMostrar();
+}
+
+function alternarCapitulo(posicao) {
+  const atuais = capitulosLidosNoDia(aberto);
+  const novas = atuais.includes(posicao) ? atuais.filter((p) => p !== posicao) : [...atuais, posicao];
+  definirCapitulos(aberto, novas);
+  $('toast').hidden = true; // o "Desfazer" de uma ação anterior apagaria esta marcação
+  salvarEMostrar();
+}
+
+// Devolve uma função que volta o progresso ao estado de agora
+function prepararDesfazer() {
+  const lidosAntes = new Set(lidos);
+  const parciaisAntes = { ...parciais };
+  return () => {
+    lidos = lidosAntes;
+    parciais = parciaisAntes;
+    salvarEMostrar();
+  };
 }
 
 let tempoDoAviso;
@@ -225,17 +283,19 @@ function avisar(texto, desfazer, marcarMais, textoMarcarMais) {
 }
 
 function marcarVarias(indices) {
-  mudar(indices, true);
-  avisar(plural(indices.length, 'leitura marcada', 'leituras marcadas'), () => mudar(indices, false));
+  const desfazer = prepararDesfazer();
+  mudarDias(indices, true);
+  avisar(plural(indices.length, 'leitura marcada', 'leituras marcadas'), desfazer);
 }
 
-function alternar(i, oferecerAnteriores) {
+function alternarDia(i, oferecerAnteriores) {
+  const desfazer = prepararDesfazer();
   const marcar = !lidos.has(i);
-  mudar([i], marcar);
+  mudarDias([i], marcar);
   const anteriores = marcar && oferecerAnteriores ? naoLidosAntesDe(i) : [];
   avisar(
     `${dias[i].ref} ${marcar ? 'marcada' : 'desmarcada'}`,
-    () => mudar([i], !marcar),
+    desfazer,
     anteriores.length ? () => marcarVarias(anteriores) : null,
     anteriores.length === 1 ? 'Marcar a anterior também' : `Marcar as ${anteriores.length} anteriores também`,
   );
@@ -255,7 +315,11 @@ function mostrarNaLista(i) {
 }
 
 function ligarBotoes() {
-  $('mark').onclick = () => alternar(aberto, false);
+  $('mark').onclick = () => alternarDia(aberto, false);
+  $('chs').onclick = (e) => {
+    const capitulo = e.target.closest('.cap');
+    if (capitulo) alternarCapitulo(Number(capitulo.dataset.posicao));
+  };
   $('prev').onclick = () => abrirDia(aberto - 1);
   $('next').onclick = () => abrirDia(aberto + 1);
   $('today').onclick = () => abrirDia(diaInicial());
@@ -263,7 +327,7 @@ function ligarBotoes() {
   $('lateAll').onclick = () => marcarVarias(naoLidosAntesDe(hoje));
   $('months').onclick = (e) => {
     const linha = e.target.closest('.d');
-    if (linha) alternar(Number(linha.dataset.i), true);
+    if (linha) alternarDia(Number(linha.dataset.i), true);
   };
   $('books').onclick = (e) => {
     const lombada = e.target.closest('.bk');
@@ -280,22 +344,58 @@ function ligarBotoes() {
 }
 
 /* ---------- código para levar o progresso a outro aparelho ---------- */
-// Um número por mês, em base 36; cada bit é um dia lido
+// 12 números em base 36, um por mês, em que cada bit é um dia completo.
+// Depois deles, um número para cada dia pela metade: dia * 16 + bits dos capítulos (são no máximo 4 por dia).
+const CAPITULOS_POR_DIA = 16;
+
 function gerarCodigo() {
   const meses = MESES.map(() => 0);
   for (const i of lidos) meses[dias[i].mes] += 2 ** (dias[i].dia - 1);
-  return `LB27-${meses.map((n) => n.toString(36)).join('-')}`;
+  const pelaMetade = Object.entries(parciais).map(([i, posicoes]) => {
+    const bits = posicoes.reduce((soma, posicao) => soma + 2 ** posicao, 0);
+    return Number(i) * CAPITULOS_POR_DIA + bits;
+  });
+  return `LB27-${[...meses, ...pelaMetade].map((n) => n.toString(36)).join('-')}`;
 }
 
-// Devolve os índices marcados no código, ou null se ele não for válido
+// Devolve { completos: [dias], parciais: { dia: [posições] } }, ou null se o código não for válido
 function lerCodigo(texto) {
   const partes = texto.trim().toLowerCase().split('-');
-  if (partes.shift() !== 'lb27' || partes.length !== 12) return null;
+  if (partes.shift() !== 'lb27' || partes.length < 12) return null;
   if (!partes.every((p) => /^[0-9a-z]{1,6}$/.test(p))) return null;
-  const meses = partes.map((p) => parseInt(p, 36));
+  const numeros = partes.map((p) => parseInt(p, 36));
+  const meses = numeros.slice(0, 12);
+  const pelaMetade = numeros.slice(12);
+
   const cabeNoMes = meses.every((n, mes) => n < 2 ** dias.filter((dia) => dia.mes === mes).length);
-  if (!cabeNoMes) return null;
-  return dias.flatMap((dia, i) => (Math.floor(meses[dia.mes] / 2 ** (dia.dia - 1)) % 2 === 1 ? [i] : []));
+  const cabeNoAno = pelaMetade.every((n) => n < dias.length * CAPITULOS_POR_DIA);
+  if (!cabeNoMes || !cabeNoAno) return null;
+
+  const temBit = (numero, bit) => Math.floor(numero / 2 ** bit) % 2 === 1;
+  const completos = dias.flatMap((dia, i) => (temBit(meses[dia.mes], dia.dia - 1) ? [i] : []));
+  const parciaisDoCodigo = {};
+  for (const n of pelaMetade) {
+    const i = Math.floor(n / CAPITULOS_POR_DIA);
+    parciaisDoCodigo[i] = dias[i].capitulos.map((_, posicao) => posicao).filter((posicao) => temBit(n % CAPITULOS_POR_DIA, posicao));
+  }
+  return { completos, parciais: parciaisDoCodigo };
+}
+
+// Soma o progresso do código ao deste aparelho, sem desmarcar nada
+function juntarProgresso(doCodigo) {
+  const antes = gerarCodigo();
+  const desfazer = prepararDesfazer();
+  for (const i of doCodigo.completos) {
+    delete parciais[i];
+    lidos.add(i);
+  }
+  for (const [i, posicoes] of Object.entries(doCodigo.parciais)) {
+    definirCapitulos(Number(i), [...capitulosLidosNoDia(Number(i)), ...posicoes]);
+  }
+  if (gerarCodigo() === antes) return false;
+  salvarEMostrar();
+  avisar('Progresso juntado', desfazer);
+  return true;
 }
 
 function ligarCodigo() {
@@ -317,10 +417,10 @@ function ligarCodigo() {
       $('resposta').textContent = 'Esse código não é válido. Confira se copiou inteiro.';
       return;
     }
-    const novos = doCodigo.filter((i) => !lidos.has(i));
     $('codigo').value = '';
-    $('resposta').textContent = novos.length ? 'Progresso juntado ao deste aparelho.' : 'Tudo o que está nesse código já estava marcado aqui.';
-    if (novos.length) marcarVarias(novos);
+    $('resposta').textContent = juntarProgresso(doCodigo)
+      ? 'Progresso juntado ao deste aparelho.'
+      : 'Tudo o que está nesse código já estava marcado aqui.';
   };
 
   const dados = { title: 'Leitura bíblica 2027', text: 'A Bíblia inteira em um ano, uma leitura por dia.', url: new URL('./', location.href).href };
@@ -402,7 +502,7 @@ function passosDaInstalacao() {
       'Role a lista e toque em <b>Adicionar à Tela de Início</b>.<small>Se não aparecer, toque em <b>Ver mais</b> ou <b>Mais</b>.</small>',
       'Toque em <b>Adicionar</b>, no alto da tela.',
     ];
-    if (lidos.size) passos.push('Para levar o que você já marcou aqui, copie seu código em <b>Sobre</b> e cole no aplicativo.');
+    if (lidos.size || Object.keys(parciais).length) passos.push('Para levar o que você já marcou aqui, copie seu código em <b>Sobre</b> e cole no aplicativo.');
     return passos;
   }
   return [
@@ -542,7 +642,7 @@ async function iniciar() {
   });
   // mantém iguais duas abas abertas no mesmo aparelho
   addEventListener('storage', (e) => {
-    if (e.key !== `${PREFIXO}lidos`) return;
+    if (e.key !== `${PREFIXO}lidos` && e.key !== `${PREFIXO}parciais`) return;
     carregarProgresso();
     mostrarTudo();
   });

@@ -52,8 +52,14 @@ button:disabled{opacity:.55;cursor:default}
 #when{text-align:center;font-weight:600;flex:1}
 #today{display:block;margin:0 auto;text-decoration:underline;text-underline-offset:4px;font-size:15px}
 #ref{color:#fff;font:600 clamp(36px,10vw,52px)/1.08 Literata,Georgia,serif;text-align:center;margin:16px 0 14px;text-wrap:balance}
-#chs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:22px}
-#chs a{color:#fff;border:1px solid #ffffff80;border-radius:22px;padding:9px 16px;min-height:44px;text-decoration:none;font-weight:500}
+#ref span{display:block}#ref.varios{font-size:clamp(25px,7.6vw,42px);line-height:1.2}
+#chs{list-style:none;max-width:420px;margin:0 auto 20px;padding:0}
+#chs li{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ffffff2e}
+#chs a{flex:none;display:flex;align-items:center;min-height:52px;padding-left:10px;color:#d7d7df;font-size:14px;text-underline-offset:4px}
+.cap{flex:1;display:flex;align-items:center;gap:14px;min-height:52px;padding:6px 0;text-align:left;font-weight:600;line-height:1.25;text-transform:uppercase}
+.cap b{flex:none;width:26px;height:26px;border:2px solid #b2b2c1;border-radius:8px;display:grid;place-items:center;font-size:16px;line-height:1;color:transparent}
+.cap[aria-checked=true] b{background:var(--sun);border-color:var(--sun);color:var(--marinho)}
+.cap[aria-checked=true] span{color:#c9cae4}
 #mark{display:block;width:100%;max-width:420px;margin:auto;background:var(--sun);color:var(--marinho);font-weight:700;font-size:18px;border-radius:14px;min-height:58px}
 #mark.on{background:#ffffff24;color:#fff}
 #late{margin:18px auto 0;max-width:420px;text-align:center}
@@ -79,6 +85,8 @@ summary span{color:var(--mute);font-weight:500;font-size:15px;font-variant-numer
 .d small{color:var(--mute);font-size:14px}
 .d b{width:26px;height:26px;border:2px solid var(--mute);border-radius:8px;display:grid;place-items:center;font-size:16px;line-height:1;color:transparent}
 .d[aria-checked=true] b{background:var(--acao);border-color:var(--acao);color:var(--acao-texto)}
+/* dia com só parte dos capítulos lida */
+.d[aria-checked=mixed] b{border-color:var(--acao);background:linear-gradient(var(--acao),var(--acao)) center/12px 3px no-repeat}
 .d[aria-checked=true] em{color:var(--mute)}.d em{font-style:normal}
 .d.now em{font-weight:700}.d.now small{color:var(--link);font-weight:700}
 .d.hit{background:var(--empty)}
@@ -145,8 +153,8 @@ try {
     </div>
     <button id="today" hidden></button>
     <h2 id="ref">Carregando…</h2>
-    <div id="chs"></div>
-    <button id="mark" disabled>Marcar como lida</button>
+    <ul id="chs"></ul>
+    <button id="mark" disabled>Marcar o dia como lido</button>
     <div id="late" hidden>
       <p id="lateN"></p>
       <button id="lateSee">Ver quais</button><button id="lateAll">Marcar como lidas</button>
@@ -196,7 +204,7 @@ try {
     <h3>Plano de leitura</h3>
     <p>A divisão das leituras é do Plano de Leitura Bíblica 2027, do Instituto Bíblico ALIANÇA.</p>
     <h3>Texto bíblico</h3>
-    <p>Este site não reproduz o texto da Bíblia. Os botões de capítulo abrem a Almeida Revista e Atualizada no site <a href="https://www.bibliaonline.com.br/ara/index">Bíblia Online</a> e precisam de internet.</p>
+    <p>Este site não reproduz o texto da Bíblia. Os links “Ler online” abrem a Almeida Revista e Atualizada no site <a href="https://www.bibliaonline.com.br/ara/index">Bíblia Online</a> e precisam de internet.</p>
     <h3>Sobre este site</h3>
     <p>Projeto pessoal, gratuito e não oficial. Quer corrigir algo ou pedir a retirada de um conteúdo? Abra um aviso em <a href="https://github.com/caiocesarbrito/leitura-biblica-2027/issues">github.com/caiocesarbrito/leitura-biblica-2027/issues</a>.</p>
   </article>
