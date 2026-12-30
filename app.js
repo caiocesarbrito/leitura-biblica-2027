@@ -221,7 +221,22 @@ function mostrarProgresso() {
 
   const completos = livros.filter((livro, i) => lidosPorLivro[i] === livro.total).length;
   $('pct').textContent = capitulosLidos === totalCapitulos ? 'Bíblia inteira lida' : `${completos} de 66 livros completos`;
-  $('tot').textContent = `${capitulosLidos.toLocaleString('pt-BR')} de ${totalCapitulos.toLocaleString('pt-BR')} capítulos`;
+  $('tot').textContent = `${capitulosLidos.toLocaleString('pt-BR')} de ${totalCapitulos.toLocaleString('pt-BR')} capítulos (${porcentagem(capitulosLidos)})`;
+}
+
+// Uma casa decimal, arredondada para baixo: só chega a 100% com tudo lido
+function porcentagem(capitulosLidos) {
+  const valor = Math.floor((capitulosLidos * 1000) / totalCapitulos) / 10;
+  if (valor === 0 && capitulosLidos > 0) return 'menos de 0,1%';
+  return `${valor.toLocaleString('pt-BR')}%`;
+}
+
+function mostrarEstante() {
+  const escondida = ler('estante-escondida', false);
+  $('books').hidden = escondida;
+  $('ver-estante').textContent = escondida ? 'Mostrar' : 'Esconder';
+  $('ver-estante').setAttribute('aria-label', escondida ? 'Mostrar livros' : 'Esconder livros');
+  $('ver-estante').setAttribute('aria-expanded', !escondida);
 }
 
 function mostrarTudo() {
@@ -322,6 +337,10 @@ function ligarBotoes() {
   };
   $('prev').onclick = () => abrirDia(aberto - 1);
   $('next').onclick = () => abrirDia(aberto + 1);
+  $('ver-estante').onclick = () => {
+    gravar('estante-escondida', !ler('estante-escondida', false));
+    mostrarEstante();
+  };
   $('today').onclick = () => abrirDia(diaInicial());
   $('lateSee').onclick = () => mostrarNaLista(naoLidosAntesDe(hoje)[0]);
   $('lateAll').onclick = () => marcarVarias(naoLidosAntesDe(hoje));
@@ -632,6 +651,7 @@ async function iniciar() {
   aberto = diaInicial();
   blocosDeMes[dias[aberto].mes].open = true;
   mostrarTudo();
+  mostrarEstante();
   ligarBotoes();
   ligarCodigo();
 

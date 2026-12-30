@@ -70,8 +70,9 @@ button:disabled{opacity:.55;cursor:default}
 
 /* estante */
 .shelf{padding-block:28px 8px}
-.sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.sum p{color:var(--mute);font-variant-numeric:tabular-nums}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;margin-bottom:18px}
+#ver-estante{padding:0;color:var(--mute);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.sum p{grid-column:1/-1;color:var(--mute);font-variant-numeric:tabular-nums}
 .row{display:flex;align-items:flex-end;gap:3px;border-bottom:7px solid var(--line);margin-bottom:20px}
 .bk{position:relative;overflow:hidden;padding:0;background:var(--empty);border-radius:4px 4px 0 0;flex-basis:0}
 .bk i{position:absolute;inset:auto 0 0;height:0;transition:height .5s}
@@ -167,7 +168,11 @@ try {
   </div></section>
 
   <section class="shelf"><div class="in">
-    <div class="sum"><h2 id="pct">Sua estante</h2><p id="tot"></p></div>
+    <div class="sum">
+      <h2 id="pct">Sua estante</h2>
+      <button id="ver-estante" aria-controls="books"></button>
+      <p id="tot"></p>
+    </div>
     <div id="books"></div>
   </div></section>
 
