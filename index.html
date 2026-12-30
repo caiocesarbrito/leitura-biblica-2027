@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <title>Leitura bíblica 2027</title>
 <meta name="description" content="Plano para ler a Bíblia inteira em 2027, com a leitura de cada dia e o seu progresso salvo no aparelho.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#24254e">
 <meta property="og:title" content="Leitura bíblica 2027">
 <meta property="og:description" content="A Bíblia inteira em um ano, uma leitura por dia.">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Leitura Bíblica 2027">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 @font-face{font-family:Figtree;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
 @font-face{font-family:Literata;src:url(fonts/literata-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 /* cores do PDF do plano: marinho #24254e, laranja #ffa414 e lilás #444776 */
-:root{color-scheme:light dark;--marinho:#24254e;--bg:light-dark(#fff,#121226);--ink:light-dark(#24254e,#eeeef6);--mute:light-dark(#5f607e,#a9aac6);--line:light-dark(#d7d7df,#34355c);--hero:var(--marinho);--sun:#ffa414;--empty:light-dark(#ededf0,#25264a);--link:light-dark(#24254e,#ffa414);
+:root{color-scheme:light dark;--marinho:#24254e;--lado:max(20px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--bg:light-dark(#fff,#121226);--ink:light-dark(#24254e,#eeeef6);--mute:light-dark(#5f607e,#a9aac6);--line:light-dark(#d7d7df,#34355c);--hero:var(--marinho);--sun:#ffa414;--empty:light-dark(#ededf0,#25264a);--link:light-dark(#24254e,#ffa414);
 --acao:light-dark(#24254e,#ffa414);--acao-texto:light-dark(#fff,#24254e);
 --c0:light-dark(#ffa414,#a86200);--c1:light-dark(#a3a5d3,#5c5f9c);--c2:light-dark(#ffcd85,#80500f);--c3:light-dark(#c9cae4,#444776)}
 /* escolha feita no botão; vale mais que o tema do aparelho */
@@ -29,12 +31,12 @@ button{background:none;border:0;cursor:pointer;min-height:44px;touch-action:mani
 button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 [hidden]{display:none!important}
-.in{max-width:860px;margin:auto;padding-inline:20px}
+.in{max-width:860px;margin:auto;padding-inline:var(--lado)}
 .botao{min-height:48px;padding:0 20px;border-radius:12px;background:var(--acao);color:var(--acao-texto);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* barra do topo e avisos */
-.marca{display:flex;align-items:center;gap:6px;background:var(--hero);color:#fff;padding:6px 10px 0 20px}
+.marca{display:flex;align-items:center;gap:6px;background:var(--hero);color:#fff;padding:6px calc(var(--lado) - 10px) 6px var(--lado)}
 .marca h1{font-size:17px;font-weight:700;flex:1}
 .marca a{color:#fff;font-size:15px;min-height:44px;display:flex;align-items:center;padding-inline:8px}
 .marca button{width:44px}
@@ -92,12 +94,12 @@ summary span{color:var(--mute);font-weight:500;font-size:15px;font-variant-numer
 .d.hit{background:var(--empty)}
 details>div{padding-bottom:12px}
 .foot a{color:inherit}.foot{color:var(--mute);font-size:14px;margin-top:24px}
-#toast{position:fixed;inset:auto 12px calc(14px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}
+#toast{position:fixed;z-index:2;inset:auto 12px calc(14px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}
 #toast p{flex:1 1 150px;padding-block:8px}#toast button{font-weight:700;text-decoration:underline;text-underline-offset:4px}
 
 /* sobre */
-#sobre article{max-width:680px;margin:0 auto;padding:22px 20px 100px;font-size:17px}
-#sobre header{background:var(--hero);padding:6px 10px}
+#sobre article{max-width:680px;margin:0 auto;padding:22px var(--lado) 100px;font-size:17px}
+#sobre header{background:var(--hero);padding:6px calc(var(--lado) - 10px)}
 #sobre header a{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;color:#fff;font-weight:700;text-decoration:none}
 #sobre h2{font-size:28px;margin-bottom:12px}
 #sobre h3{font-size:19px;line-height:1.3;margin:30px 0 6px}
@@ -106,6 +108,9 @@ details>div{padding-bottom:12px}
 #colar{display:flex;gap:8px;margin-top:16px}
 #codigo{flex:1;height:48px;padding:0 14px;font-size:16px;background:var(--bg);border:2px solid var(--mute);border-radius:12px}
 #resposta{color:var(--mute);min-height:1.5em;margin-top:8px}
+
+/* fixa, sólida e atrás da barra de status: sem isso o iPhone desfoca o texto do topo no app instalado */
+.marca,#sobre header{position:sticky;top:0;z-index:1;padding-top:calc(6px + env(safe-area-inset-top,0px))}
 
 /* passo a passo da instalação */
 #passos{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px 20px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);font-size:17px}

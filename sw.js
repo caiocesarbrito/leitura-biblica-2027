@@ -1,7 +1,7 @@
 // Guarda o site no aparelho para funcionar sem internet.
 // Ao alterar qualquer arquivo, mude a versão abaixo.
 const PREFIXO = 'leitura-biblica-2027-';
-const CACHE = `${PREFIXO}v4`;
+const CACHE = `${PREFIXO}v5`;
 const ARQUIVOS = [
   './', 'index.html', 'app.js', 'plano.json', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png',
   'fonts/figtree-latin-wght-normal.woff2', 'fonts/literata-latin-600-normal.woff2',
