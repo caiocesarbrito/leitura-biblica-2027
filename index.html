@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Leitura bíblica 2027</title>
+<meta name="description" content="Plano para ler a Bíblia inteira em 2027, com a leitura de cada dia e o seu progresso salvo no aparelho.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f3fa8" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1b3184" media="(prefers-color-scheme:dark)">
+<meta property="og:title" content="Leitura bíblica 2027">
+<meta property="og:description" content="A Bíblia inteira em um ano, uma leitura por dia.">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:Literata;src:url(fonts/literata-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--ink:light-dark(#141a33,#eef0fa);--mute:light-dark(#5a6179,#a3aac4);--line:light-dark(#dfe2ec,#2a3047);--hero:light-dark(#1f3fa8,#1b3184);--sun:#ffc83d;--empty:light-dark(#eceef5,#232940);--link:light-dark(#1f3fa8,#a9bfff);
+--c0:light-dark(#ffcf57,#8a6300);--c1:light-dark(#ff9f7d,#a04526);--c2:light-dark(#94b6ff,#2f57b5);--c3:light-dark(#7fd3c6,#1c6f64)}
+/* escolha feita no botão; vale mais que o tema do aparelho */
+:root[data-tema=light]{color-scheme:light}:root[data-tema=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-size:22px;line-height:1.2}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+.in{max-width:860px;margin:auto;padding-inline:20px}
+.botao{min-height:48px;padding:0 20px;border-radius:12px;background:var(--hero);color:#fff;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* barra do topo e avisos */
+.marca{display:flex;align-items:center;gap:6px;background:var(--hero);color:#fff;padding:6px 10px 0 20px}
+.marca h1{font-size:17px;font-weight:700;flex:1}
+.marca a{color:#fff;font-size:15px;min-height:44px;display:flex;align-items:center;padding-inline:8px}
+.marca button{width:44px}
+.marca svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#atualizar{width:100%;min-height:48px;padding:10px 16px;background:var(--sun);color:#141a33;font-weight:700}
+#instalar{display:flex;align-items:center;gap:8px;padding:8px 4px 8px 20px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.3}
+#instalar span{flex:1}
+#instalar-sim{min-height:44px;padding:0 16px}
+#instalar-nao{width:44px;font-size:26px;line-height:1;color:var(--mute)}
+
+/* leitura do dia */
+.hero{background:var(--hero);color:#fff;padding-block:14px 26px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-inline:-10px}
+.top button{width:44px;font-size:26px;line-height:1}
+#when{text-align:center;font-weight:600;flex:1}
+#today{display:block;margin:0 auto;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+#ref{color:#fff;font:600 clamp(36px,10vw,52px)/1.08 Literata,Georgia,serif;text-align:center;margin:16px 0 14px;text-wrap:balance}
+#chs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:22px}
+#chs a{color:#fff;border:1px solid #ffffff80;border-radius:22px;padding:9px 16px;min-height:44px;text-decoration:none;font-weight:500}
+#mark{display:block;width:100%;max-width:420px;margin:auto;background:var(--sun);color:#141a33;font-weight:700;font-size:18px;border-radius:14px;min-height:58px}
+#mark.on{background:#ffffff24;color:#fff}
+#late{margin:18px auto 0;max-width:420px;text-align:center}
+#late button{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px;padding-inline:10px}
+#note{background:var(--sun);color:#141a33;padding:10px 20px;text-align:center}
+
+/* estante */
+.shelf{padding-block:28px 8px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.sum p{color:var(--mute);font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:flex-end;gap:3px;border-bottom:7px solid var(--line);margin-bottom:20px}
+.bk{position:relative;overflow:hidden;padding:0;background:var(--empty);border-radius:4px 4px 0 0;flex-basis:0}
+.bk i{position:absolute;inset:auto 0 0;height:0;transition:height .5s}
+.bk span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;font-weight:600;white-space:nowrap;line-height:1}
+
+/* lista do ano */
+.list{padding-block:16px 110px}.list h2{margin-bottom:8px}
+details{border-bottom:1px solid var(--line)}
+summary{display:flex;justify-content:space-between;align-items:center;min-height:54px;cursor:pointer;font-weight:600;font-size:18px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span{color:var(--mute);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.d{display:grid;grid-template-columns:62px minmax(0,1fr) 28px;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 0;min-height:48px;scroll-margin:80px}
+.d small{color:var(--mute);font-size:14px}
+.d b{width:26px;height:26px;border:2px solid var(--mute);border-radius:8px;display:grid;place-items:center;font-size:16px;line-height:1;color:transparent}
+.d[aria-checked=true] b{background:var(--hero);border-color:var(--hero);color:#fff}
+.d[aria-checked=true] em{color:var(--mute)}.d em{font-style:normal}
+.d.now em{font-weight:700}.d.now small{color:var(--link);font-weight:700}
+.d.hit{background:var(--empty)}
+details>div{padding-bottom:12px}
+.foot a{color:inherit}.foot{color:var(--mute);font-size:14px;margin-top:24px}
+#toast{position:fixed;inset:auto 12px calc(14px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}
+#toast p{flex:1 1 150px;padding-block:8px}#toast button{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+
+/* sobre */
+#sobre article{max-width:680px;margin:0 auto;padding:22px 20px 100px;font-size:17px}
+#sobre header{background:var(--hero);padding:6px 10px}
+#sobre header a{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;color:#fff;font-weight:700;text-decoration:none}
+#sobre h2{font-size:28px;margin-bottom:12px}
+#sobre h3{font-size:19px;line-height:1.3;margin:30px 0 6px}
+#sobre article p{margin-bottom:12px}
+#sobre article a{color:var(--link)}
+#colar{display:flex;gap:8px;margin-top:16px}
+#codigo{flex:1;height:48px;padding:0 14px;font-size:16px;background:var(--bg);border:2px solid var(--mute);border-radius:12px}
+#resposta{color:var(--mute);min-height:1.5em;margin-top:8px}
+
+/* passo a passo da instalação */
+#passos{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px 20px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);font-size:17px}
+#passos::backdrop{background:rgba(0,0,0,.6)}
+#passos ol{margin:14px 0 18px;padding:0;list-style:none;counter-reset:p}
+#passos li{position:relative;padding:10px 0 10px 42px;counter-increment:p}
+#passos li::before{content:counter(p);position:absolute;left:0;top:9px;width:28px;height:28px;display:grid;place-items:center;border:2px solid currentColor;border-radius:50%;font-weight:700;font-size:15px}
+#passos svg{width:24px;height:24px;vertical-align:-5px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#passos small{display:block;font-size:15px;color:var(--mute)}
+#passos .botao{width:100%}
+</style>
+<script>
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  window.convite = e;
+  dispatchEvent(new Event('convite-pronto'));
+});
+try {
+  const tema = JSON.parse(localStorage.getItem('lb27-tema'));
+  if (tema) document.documentElement.dataset.tema = tema;
+} catch {}
+</script>
+</head>
+<body>
+
+<main id="inicio">
+  <div class="marca">
+    <h1>Leitura bíblica 2027</h1>
+    <a href="#sobre">Sobre</a>
+    <button id="tema"></button>
+  </div>
+  <button id="atualizar" hidden>Nova versão disponível, toque para atualizar</button>
+  <div id="instalar" hidden>
+    <span>Adicione à tela inicial para guardar seu progresso</span>
+    <button id="instalar-sim" class="botao">Adicionar</button>
+    <button id="instalar-nao" aria-label="Agora não">×</button>
+  </div>
+  <p id="note" role="status" hidden></p>
+
+  <section class="hero"><div class="in">
+    <div class="top">
+      <button id="prev" aria-label="Dia anterior">‹</button>
+      <p id="when"></p>
+      <button id="next" aria-label="Próximo dia">›</button>
+    </div>
+    <button id="today" hidden></button>
+    <h2 id="ref">Carregando…</h2>
+    <div id="chs"></div>
+    <button id="mark" disabled>Marcar como lida</button>
+    <div id="late" hidden>
+      <p id="lateN"></p>
+      <button id="lateSee">Ver quais</button><button id="lateAll">Marcar como lidas</button>
+    </div>
+  </div></section>
+
+  <section class="shelf"><div class="in">
+    <div class="sum"><h2 id="pct">Sua estante</h2><p id="tot"></p></div>
+    <div id="books"></div>
+  </div></section>
+
+  <section class="list"><div class="in">
+    <h2>Todas as leituras</h2>
+    <div id="months"></div>
+    <p class="foot">Plano de Leitura Bíblica 2027, do Instituto Bíblico ALIANÇA. <a href="#sobre">Sobre e créditos</a></p>
+  </div></section>
+</main>
+
+<main id="sobre" hidden>
+  <header><a href="#inicio">‹ Voltar</a></header>
+  <article>
+    <h2 id="sobre-t" tabindex="-1" style="outline:0">Sobre e créditos</h2>
+    <p>A Bíblia inteira em um ano, de Gênesis a Apocalipse, com uma leitura para cada dia de 2027.</p>
+
+    <div id="instalar-sobre" hidden>
+      <h3>Instalar no celular</h3>
+      <p>Coloque na tela inicial para abrir como um aplicativo e guardar seu progresso, mesmo sem internet.</p>
+      <button id="instalar-sobre-sim" class="botao">Adicionar à tela inicial</button>
+    </div>
+
+    <h3>Seu progresso</h3>
+    <p>Fica salvo só neste aparelho e ninguém mais vê. Para levar a outro celular ou guardar uma cópia, copie o código daqui e cole lá.</p>
+    <p>No iPhone, o aplicativo da tela inicial não enxerga o que foi marcado no Safari. Se você já marcou leituras no Safari, use o código para levá-las.</p>
+    <button id="copiar" class="botao">Copiar meu código</button>
+    <form id="colar">
+      <input id="codigo" aria-label="Código de progresso" placeholder="Cole um código aqui" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="botao">Juntar</button>
+    </form>
+    <p id="resposta" role="status"></p>
+
+    <div id="enviar-bloco">
+      <h3>Compartilhar</h3>
+      <p>Cada pessoa que abrir o endereço tem o próprio progresso.</p>
+      <button id="enviar" class="botao">Enviar para alguém</button>
+    </div>
+
+    <h3>Plano de leitura</h3>
+    <p>A divisão das leituras é do Plano de Leitura Bíblica 2027, do Instituto Bíblico ALIANÇA.</p>
+    <h3>Texto bíblico</h3>
+    <p>Este site não reproduz o texto da Bíblia. Os botões de capítulo abrem a Almeida Revista e Atualizada no site <a href="https://www.bibliaonline.com.br/ara/index">Bíblia Online</a> e precisam de internet.</p>
+    <h3>Sobre este site</h3>
+    <p>Projeto pessoal, gratuito e não oficial. Quer corrigir algo ou pedir a retirada de um conteúdo? Abra um aviso em <a href="https://github.com/caiocesarbrito/leitura-biblica-2027/issues">github.com/caiocesarbrito/leitura-biblica-2027/issues</a>.</p>
+  </article>
+</main>
+
+<div id="toast" role="status" hidden><p></p><button id="tMore"></button><button id="tUndo">Desfazer</button></div>
+
+<dialog id="passos" aria-labelledby="passos-t">
+  <h2 id="passos-t">Adicionar à tela inicial</h2>
+  <ol id="passos-l"></ol>
+  <button id="passos-ok" class="botao">Entendi</button>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
