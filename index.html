@@ -5,8 +5,7 @@
 <title>Leitura bíblica 2027</title>
 <meta name="description" content="Plano para ler a Bíblia inteira em 2027, com a leitura de cada dia e o seu progresso salvo no aparelho.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1f3fa8" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#1b3184" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#24254e">
 <meta property="og:title" content="Leitura bíblica 2027">
 <meta property="og:description" content="A Bíblia inteira em um ano, uma leitura por dia.">
 <link rel="icon" href="icone-192.png">
@@ -15,8 +14,10 @@
 <style>
 @font-face{font-family:Figtree;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
 @font-face{font-family:Literata;src:url(fonts/literata-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--ink:light-dark(#141a33,#eef0fa);--mute:light-dark(#5a6179,#a3aac4);--line:light-dark(#dfe2ec,#2a3047);--hero:light-dark(#1f3fa8,#1b3184);--sun:#ffc83d;--empty:light-dark(#eceef5,#232940);--link:light-dark(#1f3fa8,#a9bfff);
---c0:light-dark(#ffcf57,#8a6300);--c1:light-dark(#ff9f7d,#a04526);--c2:light-dark(#94b6ff,#2f57b5);--c3:light-dark(#7fd3c6,#1c6f64)}
+/* cores do PDF do plano: marinho #24254e, laranja #ffa414 e lilás #444776 */
+:root{color-scheme:light dark;--marinho:#24254e;--bg:light-dark(#fff,#121226);--ink:light-dark(#24254e,#eeeef6);--mute:light-dark(#5f607e,#a9aac6);--line:light-dark(#d7d7df,#34355c);--hero:var(--marinho);--sun:#ffa414;--empty:light-dark(#ededf0,#25264a);--link:light-dark(#24254e,#ffa414);
+--acao:light-dark(#24254e,#ffa414);--acao-texto:light-dark(#fff,#24254e);
+--c0:light-dark(#ffa414,#a86200);--c1:light-dark(#a3a5d3,#5c5f9c);--c2:light-dark(#ffcd85,#80500f);--c3:light-dark(#c9cae4,#444776)}
 /* escolha feita no botão; vale mais que o tema do aparelho */
 :root[data-tema=light]{color-scheme:light}:root[data-tema=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -28,7 +29,7 @@ button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 [hidden]{display:none!important}
 .in{max-width:860px;margin:auto;padding-inline:20px}
-.botao{min-height:48px;padding:0 20px;border-radius:12px;background:var(--hero);color:#fff;font-weight:700}
+.botao{min-height:48px;padding:0 20px;border-radius:12px;background:var(--acao);color:var(--acao-texto);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* barra do topo e avisos */
@@ -37,7 +38,7 @@ button:disabled{opacity:.55;cursor:default}
 .marca a{color:#fff;font-size:15px;min-height:44px;display:flex;align-items:center;padding-inline:8px}
 .marca button{width:44px}
 .marca svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#atualizar{width:100%;min-height:48px;padding:10px 16px;background:var(--sun);color:#141a33;font-weight:700}
+#atualizar{width:100%;min-height:48px;padding:10px 16px;background:var(--sun);color:var(--marinho);font-weight:700}
 #instalar{display:flex;align-items:center;gap:8px;padding:8px 4px 8px 20px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.3}
 #instalar span{flex:1}
 #instalar-sim{min-height:44px;padding:0 16px}
@@ -52,11 +53,11 @@ button:disabled{opacity:.55;cursor:default}
 #ref{color:#fff;font:600 clamp(36px,10vw,52px)/1.08 Literata,Georgia,serif;text-align:center;margin:16px 0 14px;text-wrap:balance}
 #chs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:22px}
 #chs a{color:#fff;border:1px solid #ffffff80;border-radius:22px;padding:9px 16px;min-height:44px;text-decoration:none;font-weight:500}
-#mark{display:block;width:100%;max-width:420px;margin:auto;background:var(--sun);color:#141a33;font-weight:700;font-size:18px;border-radius:14px;min-height:58px}
+#mark{display:block;width:100%;max-width:420px;margin:auto;background:var(--sun);color:var(--marinho);font-weight:700;font-size:18px;border-radius:14px;min-height:58px}
 #mark.on{background:#ffffff24;color:#fff}
 #late{margin:18px auto 0;max-width:420px;text-align:center}
 #late button{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px;padding-inline:10px}
-#note{background:var(--sun);color:#141a33;padding:10px 20px;text-align:center}
+#note{background:var(--sun);color:var(--marinho);padding:10px 20px;text-align:center}
 
 /* estante */
 .shelf{padding-block:28px 8px}
@@ -76,7 +77,7 @@ summary span{color:var(--mute);font-weight:500;font-size:15px;font-variant-numer
 .d{display:grid;grid-template-columns:62px minmax(0,1fr) 28px;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 0;min-height:48px;scroll-margin:80px}
 .d small{color:var(--mute);font-size:14px}
 .d b{width:26px;height:26px;border:2px solid var(--mute);border-radius:8px;display:grid;place-items:center;font-size:16px;line-height:1;color:transparent}
-.d[aria-checked=true] b{background:var(--hero);border-color:var(--hero);color:#fff}
+.d[aria-checked=true] b{background:var(--acao);border-color:var(--acao);color:var(--acao-texto)}
 .d[aria-checked=true] em{color:var(--mute)}.d em{font-style:normal}
 .d.now em{font-weight:700}.d.now small{color:var(--link);font-weight:700}
 .d.hit{background:var(--empty)}

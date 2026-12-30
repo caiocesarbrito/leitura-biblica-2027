@@ -348,7 +348,6 @@ function mostrarTema() {
   $('tema').innerHTML = escuro ? SOL : LUA;
   $('tema').title = escuro ? 'Usar tema claro' : 'Usar tema escuro';
   $('tema').setAttribute('aria-label', $('tema').title);
-  for (const meta of document.querySelectorAll('meta[name=theme-color]')) meta.content = escuro ? '#1b3184' : '#1f3fa8';
 }
 
 $('tema').onclick = () => {
